@@ -1,0 +1,43 @@
+package com.yourkaalyt.akatsukipower;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+
+public class AlmightyPush {
+
+    public static void activate(World world, PlayerEntity player) {
+        if (!(world instanceof ServerWorld serverWorld)) return;
+
+        // Player ko levitation effect do (5 seconds)
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 100, 1, false, false));
+
+        // Sab players ko chat mein message bhejo
+        serverWorld.getPlayers().forEach(p -> p.sendMessage(Text.literal("This world shall know Kaal... Almighty Push!"), false));
+
+        double radius = 156 * 16; // 156 chunks * 16 blocks
+        Vec3d pos = player.getPos();
+
+        // Bounding box banaye
+        Box box = new Box(
+            pos.x - radius, pos.y - radius, pos.z - radius,
+            pos.x + radius, pos.y + radius, pos.z + radius);
+
+        // Sab mobs ko damage do (player ke alawa)
+        for (Entity entity : serverWorld.getOtherEntities(player, box)) {
+            if (entity instanceof LivingEntity living) {
+                living.damage(DamageSource.MAGIC, Float.MAX_VALUE);
+            }
+        }
+
+        // Yahan particle aur sound effects add kar sakte ho (optional)
+    }
+}
